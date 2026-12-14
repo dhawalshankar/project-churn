@@ -1,7 +1,7 @@
 import json
 import os
 import pathlib
-import stat
+import tempfile
 
 CONFIG_DIR = pathlib.Path.home() / ".churn"
 CONFIG_FILE = CONFIG_DIR / "config.json"
@@ -55,16 +55,25 @@ def load_config() -> dict:
 
 
 def save_config(cfg: dict):
+    """Persist settings atomically so a failed write keeps existing credentials."""
+    tmp_path = None
     try:
         CONFIG_DIR.mkdir(parents=True, exist_ok=True)
-        with open(CONFIG_FILE, "w", encoding="utf-8") as f:
-            json.dump(cfg, f, indent=2)
-        try:
-            os.chmod(CONFIG_FILE, stat.S_IRUSR | stat.S_IWUSR)  # 600 — best-effort, no-op-ish on Windows
-        except Exception:
-            pass
-    except Exception as e:
-        raise ConfigSaveError(f"Could not save config to {CONFIG_FILE}: {e}") from e
+        # mkstemp uses restrictive permissions (0600) on POSIX.
+        fd, tmp_path = tempfile.mkstemp(prefix=".config-", dir=CONFIG_DIR)
+        with os.fdopen(fd, "w", encoding="utf-8") as file:
+            json.dump(cfg, file, indent=2)
+            file.flush()
+            os.fsync(file.fileno())
+        os.replace(tmp_path, CONFIG_FILE)
+    except Exception as exc:
+        raise ConfigSaveError(f"Could not save config to {CONFIG_FILE}: {exc}") from exc
+    finally:
+        if tmp_path is not None:
+            try:
+                os.unlink(tmp_path)
+            except FileNotFoundError:
+                pass
 
 
 def get_active_provider() -> str:
