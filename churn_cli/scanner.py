@@ -49,6 +49,20 @@ def cleanup_clone(temp_dir: str):
     shutil.rmtree(temp_dir, ignore_errors=True)
 
 
+
+def is_safe_project_file(path: str, project_root: str) -> bool:
+    """Only read regular files resolving inside the root; skip symlinked files."""
+    if os.path.islink(path) or not os.path.isfile(path):
+        return False
+    try:
+        root = os.path.realpath(project_root)
+        resolved = os.path.realpath(path)
+        return os.path.commonpath((root, resolved)) == root
+    except (OSError, ValueError):
+        # Different drives on Windows or inaccessible paths are not trusted.
+        return False
+
+
 def get_git_important_files(project_path: str) -> list[str]:
     try:
         result = subprocess.run(
@@ -63,7 +77,7 @@ def get_git_important_files(project_path: str) -> list[str]:
             if line and '|' in line:
                 filename = line.split('|')[0].strip()
                 full_path = os.path.join(project_path, filename)
-                if os.path.exists(full_path):
+                if is_safe_project_file(full_path, project_path):
                     files.append(full_path)
         return list(dict.fromkeys(files))  # deduplicate
     except:
@@ -81,7 +95,9 @@ def scan(project_path: str, extra_ignore: set = None) -> list[str]:
         dirs[:] = [d for d in dirs if d not in ignore]
         for file in filenames:
             if file.endswith(('.py', '.js', '.ts', '.tsx', '.jsx', '.java', '.go', '.cpp', '.env.example')):
-                all_files.append(os.path.join(root, file))
+                full_path = os.path.join(root, file)
+                if is_safe_project_file(full_path, project_path):
+                    all_files.append(full_path)
 
     # os.walk() order isn't guaranteed stable across separate clones/checkouts of
     # the same repo (varies by filesystem dirent ordering) — sort so the compressed
