@@ -28,6 +28,14 @@ DOC_ORDER = ["readme", "prd", "arch"]  # generation + file order
 PACKAGE_NAME = "churn-cli"
 
 
+def _persist_config(operation, *args):
+    """Show a clean CLI error instead of claiming an unsuccessful write succeeded."""
+    try:
+        operation(*args)
+    except cfgmod.ConfigSaveError as exc:
+        raise click.ClickException(str(exc)) from exc
+
+
 def _get_latest_version_from_pypi() -> str | None:
     try:
         url = f"https://pypi.org/pypi/{PACKAGE_NAME}/json"
@@ -238,7 +246,7 @@ def auth_login(provider):
     if not key:
         click.echo("No key entered. Aborted.")
         return
-    cfgmod.set_api_key(provider, key)
+    _persist_config(cfgmod.set_api_key, provider, key)
     click.echo(f"✔ {provider.capitalize()} API key updated successfully.")
 
 
@@ -248,7 +256,7 @@ def auth_login(provider):
 def auth_logout(provider):
     """Remove the stored API key for a provider."""
     provider = provider or cfgmod.get_active_provider()
-    cfgmod.clear_api_key(provider)
+    _persist_config(cfgmod.clear_api_key, provider)
     click.echo(f"⚠ {provider.capitalize()} API key removed.")
 
 
@@ -271,7 +279,7 @@ def auth_status():
 def auth_github(token, logout):
     """Set, update, or remove your GitHub token — used to clone repos for interview/docs generation."""
     if logout:
-        cfgmod.clear_github_token()
+        _persist_config(cfgmod.clear_github_token)
         click.echo("⚠ GitHub token removed.")
         return
 
@@ -285,7 +293,7 @@ def auth_github(token, logout):
             click.echo("No token entered. Skipped.")
             return
 
-    cfgmod.set_github_token(token)
+    _persist_config(cfgmod.set_github_token, token)
     click.echo("✔ GitHub token saved.")
 
 
@@ -321,7 +329,7 @@ def config_set(key, value):
     if value.lower() in ("true", "false"):
         value = value.lower() == "true"
     cfg[key] = value
-    cfgmod.save_config(cfg)
+    _persist_config(cfgmod.save_config, cfg)
     click.echo(f"✔ {key} set to {value}")
 
 
@@ -339,7 +347,7 @@ def config_provider(provider):
             return
         provider = choice.lower()
 
-    cfgmod.set_active_provider(provider)
+    _persist_config(cfgmod.set_active_provider, provider)
     click.echo(f"✔ Active provider set to {provider.capitalize()}")
     if provider != "gemini":
         click.echo(f"ℹ️  Run `churn auth login --provider {provider}` if you haven't set a key for it yet.")
