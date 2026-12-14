@@ -72,7 +72,8 @@ def save_config(cfg: dict):
         if tmp_path is not None:
             try:
                 os.unlink(tmp_path)
-            except FileNotFoundError:
+            except OSError:
+                # Cleanup is best-effort; preserve the original write error.
                 pass
 
 
