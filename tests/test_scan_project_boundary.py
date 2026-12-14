@@ -1,6 +1,5 @@
 """Project boundary regressions for symlinked source files."""
 
-import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -33,11 +32,8 @@ class ScanBoundaryTests(TestCase):
 
     def test_git_priority_cannot_reintroduce_external_symlinks(self):
         # The scanner must validate git-prioritized paths too.
-        with patch(
-            "churn_cli.scanner.get_git_important_files",
-            return_value=[str(self.root / "external.py")],
-        ):
-            # Defend even if callers supply unsafe candidate paths.
+        with patch("churn_cli.scanner.subprocess.run") as git:
+            git.return_value.stdout = "external.py | 1 +\\ninside.py | 1 +\\n"
             files = scan(str(self.root))
         self.assertEqual(files[0], str(self.inside))
         self.assertNotIn(str(self.root / "external.py"), files)
