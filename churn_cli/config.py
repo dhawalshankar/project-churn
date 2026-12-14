@@ -6,6 +6,10 @@ import stat
 CONFIG_DIR = pathlib.Path.home() / ".churn"
 CONFIG_FILE = CONFIG_DIR / "config.json"
 
+class ConfigSaveError(OSError):
+    """Raised when configuration cannot be persisted."""
+
+
 DEFAULT_PROVIDER = "gemini"
 SUPPORTED_PROVIDERS = ["gemini", "groq", "openai"]
 IMPLEMENTED_PROVIDERS = ["gemini", "groq", "openai"]
@@ -60,7 +64,7 @@ def save_config(cfg: dict):
         except Exception:
             pass
     except Exception as e:
-        print(f"⚠️  Could not save config: {e}")
+        raise ConfigSaveError(f"Could not save config to {CONFIG_FILE}: {e}") from e
 
 
 def get_active_provider() -> str:
