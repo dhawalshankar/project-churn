@@ -30,7 +30,18 @@ def compress(files: list[str], base_dir: str | None = None) -> str:
         if total_chars >= MAX_CHARS:
             break
         try:
-            with open(filepath, 'r', encoding='utf-8', errors='ignore') as f:
+            if os.path.islink(filepath):
+                continue
+            if base_dir:
+                root = os.path.realpath(base_dir)
+                resolved = os.path.realpath(filepath)
+                if os.path.commonpath((root, resolved)) != root:
+                    continue
+            # O_NOFOLLOW prevents a symlink replacing the final path after
+            # scanning on platforms that support it.
+            flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+            fd = os.open(filepath, flags)
+            with os.fdopen(fd, 'r', encoding='utf-8', errors='ignore') as f:
                 lines = f.readlines()
             lines = [l for l in lines if l.strip() 
                     and not l.strip().startswith('#')
