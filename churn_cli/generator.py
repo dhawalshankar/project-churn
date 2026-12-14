@@ -5,6 +5,10 @@ from . import providers
 
 load_dotenv()
 
+class GenerationError(RuntimeError):
+    """The provider did not return a usable document or interview response."""
+
+
 LEVEL_MAP = {"fresher": "0-1 yr", "mid": "1-3 yr", "senior": "3-5 yr"}
 
 DOC_PROMPTS = {
@@ -91,15 +95,26 @@ Codebase:
 {code}
 """
     text = _call_model(prompt)
-    if text is None:
-        return {}
+    if not text or not text.strip():
+        raise GenerationError("The provider returned no interview response")
 
     text = text.replace("```json", "").replace("```", "").strip()
     try:
-        return json.loads(text)
-    except json.JSONDecodeError:
-        print("\n❌ Error: Malformed JSON from model.")
-        return {}
+        data = json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise GenerationError("The provider returned malformed interview JSON") from exc
+
+    questions = data.get(level) if isinstance(data, dict) else None
+    if not isinstance(questions, list) or not questions or any(
+        not isinstance(item, dict)
+        or not isinstance(item.get("question"), str)
+        or not item["question"].strip()
+        or not isinstance(item.get("answer"), str)
+        or not item["answer"].strip()
+        for item in questions
+    ):
+        raise GenerationError("The provider returned invalid interview questions")
+    return data
 
 
 def generate_docs(code: str, doc_type: str, project_path: str, previous_content: str = None) -> str:
@@ -145,8 +160,8 @@ Codebase:
 """
 
     text = _call_model(prompt)
-    if text is None:
-        return f"# {doc_type.upper()}\n\n_Generation failed — see terminal output above for details._"
+    if not text or not text.strip():
+        raise GenerationError(f"The provider returned no {doc_type.upper()} document")
 
     # strip a wrapping code fence if the model added one anyway
     if text.startswith("```"):
@@ -155,4 +170,7 @@ Codebase:
         if text.endswith("```"):
             text = text.rsplit("```", 1)[0]
 
-    return text.strip()
+    text = text.strip()
+    if not text or not any(line.lstrip().startswith("# ") for line in text.splitlines()):
+        raise GenerationError(f"The provider returned an invalid {doc_type.upper()} document")
+    return text

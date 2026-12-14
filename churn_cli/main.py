@@ -11,7 +11,7 @@ from importlib.metadata import version as pkg_version
 from . import scanner
 from .scanner import scan
 from .compressor import compress
-from .generator import generate, generate_docs
+from .generator import generate, generate_docs, GenerationError
 from .output import save, save_docs, load_cache, save_cache, read_existing_doc
 from . import config as cfgmod
 from .doctor import run_doctor, render_report
@@ -141,7 +141,10 @@ def interview(project_path, questions, level, output, fmt, ignore):
         code = compress(files, base_dir=local_path)
 
     click.echo("🤖 Generating questions...")
-    data = generate(code, level, n=questions)
+    try:
+        data = generate(code, level, n=questions)
+    except GenerationError as exc:
+        raise click.ClickException(str(exc)) from exc
     save(data, level, path=output, fmt=fmt)
 
 
@@ -200,11 +203,18 @@ def docs(project_path, only, output, ignore, force):
             continue
 
         click.echo(f"🤖 {'Updating' if previous else 'Generating'} {doc_type.upper()}...")
-        generated[doc_type] = generate_docs(code, doc_type, project_path, previous_content=previous)
+        try:
+            generated[doc_type] = generate_docs(
+                code, doc_type, project_path, previous_content=previous
+            )
+        except GenerationError as exc:
+            raise click.ClickException(str(exc)) from exc
         cache[doc_type] = {"hash": code_hash}
 
-    save_cache(output, cache)
+    # Never mark failed or incomplete generations as cached. In particular,
+    # write documents only after every requested response has passed validation.
     save_docs(generated, output_dir=output, write_types=write_types, make_pdf=want_pdf)
+    save_cache(output, cache)
 
 
 @cli.command()
