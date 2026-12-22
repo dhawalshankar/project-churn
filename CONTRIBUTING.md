@@ -79,17 +79,17 @@ affected command with a small, non-sensitive sample project.
 
 ## Pull requests
 
-- Explain what changed and why.
-- Link the related issue when one exists.
-- List the validation you performed.
-- Update README or documentation when setup, commands, configuration, or privacy
+- Explain the problem and the behavior changed.
+- Link the related issue when available.
+- List the checks you ran and their results.
+- Update the README or PRD when commands, options, provider behavior, or privacy
   expectations change.
-- Do not include API keys, GitHub tokens, private source code, or generated
+- Do not include real API keys, GitHub tokens, `.env` files, or generated
   project output.
 
 By submitting a contribution, you agree that it may be distributed under this
 repository's [MIT License](LICENSE). Identify any third-party or differently
-licensed material in your pull request.
+licensed material in your contribution.
 
 Please also follow the [Code of Conduct](CODE_OF_CONDUCT.md). Report security
-concerns privately as described in [SECURITY.md](SECURITY.md).
+concerns privately using [SECURITY.md](SECURITY.md).
