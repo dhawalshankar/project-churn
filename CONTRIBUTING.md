@@ -76,3 +76,20 @@ Some workflows are not covered by the automated suite yet, such as end-to-end
 `interview`, `docs`, and `doctor` runs against a real provider, PDF export,
 and interactive prompts. For changes in those areas, also manually try the
 affected command with a small, non-sensitive sample project.
+
+## Pull requests
+
+- Explain what changed and why.
+- Link the related issue when one exists.
+- List the validation you performed.
+- Update README or documentation when setup, commands, configuration, or privacy
+  expectations change.
+- Do not include API keys, GitHub tokens, private source code, or generated
+  project output.
+
+By submitting a contribution, you agree that it may be distributed under this
+repository's [MIT License](LICENSE). Identify any third-party or differently
+licensed material in your pull request.
+
+Please also follow the [Code of Conduct](CODE_OF_CONDUCT.md). Report security
+concerns privately as described in [SECURITY.md](SECURITY.md).
