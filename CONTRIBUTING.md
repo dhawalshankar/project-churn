@@ -50,30 +50,29 @@ Run the CLI locally with `churn --help`.
 
 ## Run checks
 
-Run the CI smoke checks locally:
+Run the automated regression tests:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The tests use the standard-library `unittest` runner, so no extra test
+dependency is needed. They currently cover scanner boundaries (symlinks and
+paths outside the project root), generation failures and cache behavior, and
+configuration persistence.
+
+Also run the CI smoke checks locally:
 
 ```bash
 python -m compileall -q churn_cli
 churn --help
 ```
 
-There is not yet a behavioral test suite. For command changes, also manually
-try the affected command with a small, non-sensitive sample project. A test
-suite is tracked as an open project issue.
+CI currently runs the install, dependency, compile, and `churn --help` smoke
+checks on Python 3.10 and 3.12; it does not run the unit suite yet, so please
+run the tests locally before opening a pull request.
 
-## Pull requests
-
-- Explain the problem and the behavior changed.
-- Link the related issue when available.
-- List the checks you ran and their results.
-- Update the README or PRD when commands, options, provider behavior, or privacy
-  expectations change.
-- Do not include real API keys, GitHub tokens, `.env` files, or generated
-  project output.
-
-By submitting a contribution, you agree that it may be distributed under this
-repository's [MIT License](LICENSE). Identify any third-party or differently
-licensed material in your contribution.
-
-Please also follow the [Code of Conduct](CODE_OF_CONDUCT.md). Report security
-concerns privately using [SECURITY.md](SECURITY.md).
+Some workflows are not covered by the automated suite yet, such as end-to-end
+`interview`, `docs`, and `doctor` runs against a real provider, PDF export,
+and interactive prompts. For changes in those areas, also manually try the
+affected command with a small, non-sensitive sample project.
