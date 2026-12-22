@@ -76,7 +76,7 @@ def get_git_important_files(project_path: str) -> list[str]:
             line = line.strip()
             if line and '|' in line:
                 filename = line.split('|')[0].strip()
-                full_path = os.path.join(project_path, filename)
+                full_path = os.path.join(project_path, filename.replace('/', os.sep))
                 if is_safe_project_file(full_path, project_path):
                     files.append(full_path)
         return list(dict.fromkeys(files))  # deduplicate
@@ -84,15 +84,25 @@ def get_git_important_files(project_path: str) -> list[str]:
         return []
 
 def scan(project_path: str, extra_ignore: set = None) -> list[str]:
-    ignore = IGNORE | (extra_ignore or set())
+    # Bare folder names match at any depth. Multi-part paths start at the project root.
+    entries = {Path(entry.replace('\\', '/')) for entry in extra_ignore or ()}
+    names = IGNORE | {entry.name for entry in entries if len(entry.parts) == 1}
+    paths = {entry for entry in entries if len(entry.parts) > 1}
 
-    # pehle git se important files
-    git_files = sorted(get_git_important_files(project_path))
+    def ignored(directory: Path) -> bool:
+        return directory.name in names or directory in paths
+
+    # Git supplies files independently of os.walk, including files under pruned folders.
+    git_files = sorted(
+        file for file in get_git_important_files(project_path)
+        if not any(ignored(parent) for parent in Path(file).relative_to(project_path).parents)
+    )
 
     # phir walk karo andar tak
     all_files = []
     for root, dirs, filenames in os.walk(project_path):
-        dirs[:] = [d for d in dirs if d not in ignore]
+        relative_root = Path(root).relative_to(project_path)
+        dirs[:] = [d for d in dirs if not ignored(relative_root / d)]
         for file in filenames:
             if file.endswith(('.py', '.js', '.ts', '.tsx', '.jsx', '.java', '.go', '.cpp', '.env.example')):
                 full_path = os.path.join(root, file)
