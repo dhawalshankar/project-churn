@@ -314,7 +314,11 @@ not part of this repository.
 
 **Ignored:** `node_modules/` `.git/` `dist/` `build/` `__pycache__/` `.next/` `venv/` `churn-env/` `.env`
 
-User can pass additional folders to ignore via `-i/--ignore` (repeatable).
+Both `interview` and `docs` accept repeated `-i/--ignore` options. A single folder
+name such as `--ignore tests/` skips that folder at any depth. A multi-part path
+such as `--ignore app/migrations/` skips only that subtree relative to the project
+root. Both `/` and `\` work as separators. The same rules apply to files selected
+from Git history.
 
 ---
 
