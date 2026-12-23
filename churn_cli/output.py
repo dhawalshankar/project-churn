@@ -1,5 +1,6 @@
 import os
 import json
+import tempfile
 
 FILENAME_MAP = {
     "readme": "README.md",
@@ -24,13 +25,27 @@ def load_cache(output_dir: str) -> dict:
 
 
 def save_cache(output_dir: str, cache: dict):
+    tmp_path = None
     try:
         os.makedirs(output_dir, exist_ok=True)
         path = os.path.join(output_dir, CACHE_FILENAME)
-        with open(path, "w", encoding="utf-8") as f:
+        fd, tmp_path = tempfile.mkstemp(
+            dir=output_dir, prefix=".churn-cache-", suffix=".tmp"
+        )
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
             json.dump(cache, f, indent=2)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp_path, path)
+        tmp_path = None
     except Exception as e:
         print(f"⚠️  Could not save cache file: {e}")
+    finally:
+        if tmp_path is not None:
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
 
 
 def read_existing_doc(output_dir: str, doc_type: str) -> str | None:
