@@ -91,12 +91,21 @@ def set_active_provider(provider: str):
 
 def get_api_key(provider: str = None) -> str:
     """Env var takes precedence, e.g. GEMINI_API_KEY / GROQ_API_KEY / OPENAI_API_KEY."""
+    key, _ = get_api_key_with_source(provider)
+    return key
+
+
+def get_api_key_with_source(
+    provider: str | None = None, *, config: dict | None = None
+) -> tuple[str, str | None]:
+    """Return the effective provider key and its source using the same precedence as generation."""
     provider = provider or get_active_provider()
     env_key = os.getenv(f"{provider.upper()}_API_KEY")
     if env_key:
-        return env_key
-    cfg = load_config()
-    return cfg.get("providers", {}).get(provider, {}).get("api_key") or ""
+        return env_key, "environment"
+    cfg = load_config() if config is None else config
+    key = cfg.get("providers", {}).get(provider, {}).get("api_key") or ""
+    return key, "config" if key else None
 
 
 def set_api_key(provider: str, key: str):

@@ -276,9 +276,10 @@ def auth_status():
     cfg = cfgmod.load_config()
     active = cfg.get("active_provider")
     for p in cfgmod.SUPPORTED_PROVIDERS:
-        key = cfg.get("providers", {}).get(p, {}).get("api_key")
+        key, source = cfgmod.get_api_key_with_source(p, config=cfg)
+        source_marker = f" ({source})" if source else ""
         marker = " (active)" if p == active else ""
-        click.echo(f"{p.capitalize():<8} : {cfgmod.mask_key(key)}{marker}")
+        click.echo(f"{p.capitalize():<8} : {cfgmod.mask_key(key)}{source_marker}{marker}")
     click.echo(f"{'Github':<8} : {cfgmod.mask_key(cfg.get('github_token'))}")
     click.echo(f"Config   : {cfgmod.CONFIG_FILE}")
 
