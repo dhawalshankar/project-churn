@@ -50,16 +50,34 @@ Run the CLI locally with `churn --help`.
 
 ## Run checks
 
-Run the CI smoke checks locally:
+Run the automated regression tests:
+
+```bash
+python -m pip install pytest
+python -m pytest -q
+```
+
+The test suite runs with `pytest`, which is a required test dependency and is
+not installed by `python -m pip install -e .`, so install it before running
+the tests. They currently cover scanner boundaries (symlinks and paths
+outside the project root), generation failures and cache behavior, and
+configuration persistence.
+
+Also run the CI smoke checks locally:
 
 ```bash
 python -m compileall -q churn_cli
 churn --help
 ```
 
-There is not yet a behavioral test suite. For command changes, also manually
-try the affected command with a small, non-sensitive sample project. A test
-suite is tracked as an open project issue.
+CI runs the install, dependency, compile, and `churn --help` smoke checks and
+the full `pytest` suite on both Python 3.10 and Python 3.12. Please still run
+the tests locally before opening a pull request.
+
+Some workflows are not covered by the automated suite yet, such as end-to-end
+`interview`, `docs`, and `doctor` runs against a real provider, PDF export,
+and interactive prompts. For changes in those areas, also manually try the
+affected command with a small, non-sensitive sample project.
 
 ## Pull requests
 
