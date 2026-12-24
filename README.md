@@ -285,7 +285,8 @@ Churn supports multiple AI providers — switch anytime with `churn config provi
 | **OpenAI** | `gpt-4o-mini` | Requires `pip install "churn-cli[openai]"`. No auto-renewing free tier — needs prepaid credits added at platform.openai.com before use. |
 
 Keys can also be set via environment variables instead of `churn auth login`:
-`GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENAI_API_KEY` — these take precedence over stored keys.
+`GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENAI_API_KEY` — these take precedence over stored keys. `churn auth status` shows the effective masked provider key
+and whether it comes from the environment or local configuration.
 
 > **Why bring your own key?** The CLI is fully open source and runs entirely on your
 > machine — Churn never sees or stores your code. Since it's *your* key making the API
