@@ -37,3 +37,19 @@ class ScanIgnoreTests(TestCase):
                    "build/f.py | 1 +\ntests_old/e.py | 1 +\n")
         self.assertEqual(self.files({"tests/", "app/migrations"}, history),
                          ["tests_old/e.py", "main.py", "other/migrations/d.py"])
+
+    def test_walk_includes_supported_languages_and_templates(self):
+        sources = ("main.rs", "App.cs", "tasks.rb", "index.php", "main.c", "lib.h",
+                   "widget.cc", "widget.cxx", "widget.hpp", ".env.example")
+        for name in (*sources, ".env", "archive.zip"):
+            (self.root / name).touch()
+        self.assertCountEqual(self.files({"tests", "migrations"}),
+                              [*sources, "main.py", "tests_old/e.py"])
+
+    def test_git_priority_uses_same_allowlist(self):
+        for name in ("main.rs", "build/generated.cs", ".env", "notes.txt"):
+            (self.root / name).touch()
+        history = ("notes.txt | 1 +\n.env | 1 +\n"
+                   "main.rs | 1 +\nbuild/generated.cs | 1 +\n")
+        self.assertEqual(self.files({"tests", "migrations"}, history),
+                         ["main.rs", "main.py", "tests_old/e.py"])

@@ -8,6 +8,12 @@ from pathlib import Path
 
 IGNORE = {'node_modules', '.git', 'dist', 'build', '__pycache__', '.env', 'venv', 'churn-env', '.next'}
 
+SOURCE_SUFFIXES = (
+    '.py', '.js', '.ts', '.tsx', '.jsx', '.java', '.go',
+    '.c', '.h', '.cc', '.cpp', '.cxx', '.hh', '.hpp', '.hxx',
+    '.rs', '.cs', '.rb', '.php', '.env.example',
+)
+
 GITHUB_URL_RE = re.compile(r'^https?://(www\.)?github\.com/[^/\s]+/[^/\s]+/?(\.git)?/?$')
 
 
@@ -95,7 +101,8 @@ def scan(project_path: str, extra_ignore: set = None) -> list[str]:
     # Git supplies files independently of os.walk, including files under pruned folders.
     git_files = sorted(
         file for file in get_git_important_files(project_path)
-        if not any(ignored(parent) for parent in Path(file).relative_to(project_path).parents)
+        if Path(file).name.endswith(SOURCE_SUFFIXES)
+        and not any(ignored(parent) for parent in Path(file).relative_to(project_path).parents)
     )
 
     # phir walk karo andar tak
@@ -104,7 +111,7 @@ def scan(project_path: str, extra_ignore: set = None) -> list[str]:
         relative_root = Path(root).relative_to(project_path)
         dirs[:] = [d for d in dirs if not ignored(relative_root / d)]
         for file in filenames:
-            if file.endswith(('.py', '.js', '.ts', '.tsx', '.jsx', '.java', '.go', '.cpp', '.env.example')):
+            if file.endswith(SOURCE_SUFFIXES):
                 full_path = os.path.join(root, file)
                 if is_safe_project_file(full_path, project_path):
                     all_files.append(full_path)

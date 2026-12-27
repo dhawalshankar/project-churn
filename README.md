@@ -311,7 +311,12 @@ not part of this repository.
 
 ## Files Scanned
 
-**Included:** `.py` `.js` `.ts` `.tsx` `.jsx` `.java` `.go` `.cpp` `.env.example`
+The same source allowlist applies to the working tree and Git-prioritized files.
+
+- Python, JavaScript, TypeScript, Java, and Go: `.py` `.js` `.jsx` `.ts` `.tsx` `.java` `.go`
+- C and C++: `.c` `.h` `.cc` `.cpp` `.cxx` `.hh` `.hpp` `.hxx`
+- Rust, C#, Ruby, and PHP: `.rs` `.cs` `.rb` `.php`
+- Environment templates: names ending in `.env.example`
 
 **Ignored:** `node_modules/` `.git/` `dist/` `build/` `__pycache__/` `.next/` `venv/` `churn-env/` `.env`
 
