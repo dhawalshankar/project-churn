@@ -267,7 +267,7 @@ churn --help      # show all commands and options
 
 ## What It Does
 
-Churn scans a local project directory (or clones a GitHub URL), identifies the most frequently edited files using `git log`, compresses the code, and sends it to your active AI provider (Gemini by default, Groq or OpenAI as alternatives).
+Churn scans a local project directory (or clones a GitHub URL), identifies the most frequently edited files using `git log`, compresses the code, and sends it to your active AI provider (Gemini by default, Groq, OpenAI or a compatible endpoint as alternatives).
 
 - `churn interview` returns interview questions with detailed answers, saved as markdown or JSON.
 - `churn docs` returns a full documentation set (README, PRD, ARCHITECTURE, and an optional combined PDF report).
@@ -283,10 +283,34 @@ Churn supports multiple AI providers — switch anytime with `churn config provi
 | **Gemini** (default) | `gemini-flash-latest` | Auto-falls back to `gemini-2.5-flash` on 503. Most generous free tier of the three. |
 | **Groq** | `llama-3.3-70b-versatile` | Requires `pip install "churn-cli[groq]"`. Free tier has a daily token cap that resets ~24h after it's hit. |
 | **OpenAI** | `gpt-4o-mini` | Requires `pip install "churn-cli[openai]"`. No auto-renewing free tier — needs prepaid credits added at platform.openai.com before use. |
+| **Compatible** | Set `CHURN_COMPATIBLE_MODEL` | Local or hosted OpenAI-compatible Chat Completions. No extra SDK required. |
 
 Keys can also be set via environment variables instead of `churn auth login`:
 `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENAI_API_KEY` — these take precedence over stored keys. `churn auth status` shows the effective masked provider key
 and whether it comes from the environment or local configuration.
+
+### Use a local or hosted chat server
+
+Start a compatible server, then select its API root and an exact model ID it serves:
+
+```bash
+churn config provider compatible
+export CHURN_COMPATIBLE_BASE_URL=http://localhost:8000/v1
+export CHURN_COMPATIBLE_MODEL=local/test  # replace with your server's model ID
+unset COMPATIBLE_API_KEY                 # for a keyless local server
+churn docs ./sample --only readme --force
+```
+
+Churn sends scanned code to that endpoint. Use a trusted HTTPS root outside
+loopback and set `COMPATIBLE_API_KEY` in the environment only if the server
+requires a bearer token. Unset it before switching servers. Other providers'
+keys are never used by this adapter. Check the masked key with `churn auth status`.
+
+The adapter appends `/chat/completions` once to the root. It expects non-streaming
+text in `choices[0].message.content`. Structured tasks still need a model that can
+follow Churn's JSON instructions. Native Ollama and Responses API formats are
+unsupported. Use `--force` when switching models on unchanged code to bypass the
+document cache. Run `churn config provider gemini` to restore the default.
 
 > **Why bring your own key?** The CLI is fully open source and runs entirely on your
 > machine — Churn never sees or stores your code. Since it's *your* key making the API

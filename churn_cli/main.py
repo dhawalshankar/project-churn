@@ -252,6 +252,9 @@ def auth():
 def auth_login(provider):
     """Set or update the API key for a provider."""
     provider = provider or cfgmod.get_active_provider()
+    if provider == "compatible":
+        click.echo("Set COMPATIBLE_API_KEY only in the environment for this endpoint. Local servers may not need it.")
+        return
     key = questionary.password(f"Enter your {provider.capitalize()} API Key:").ask()
     if not key:
         click.echo("No key entered. Aborted.")
@@ -266,6 +269,9 @@ def auth_login(provider):
 def auth_logout(provider):
     """Remove the stored API key for a provider."""
     provider = provider or cfgmod.get_active_provider()
+    if provider == "compatible":
+        click.echo("Unset COMPATIBLE_API_KEY in your shell to stop using it.")
+        return
     _persist_config(cfgmod.clear_api_key, provider)
     click.echo(f"⚠ {provider.capitalize()} API key removed.")
 
@@ -279,7 +285,7 @@ def auth_status():
         key, source = cfgmod.get_api_key_with_source(p, config=cfg)
         source_marker = f" ({source})" if source else ""
         marker = " (active)" if p == active else ""
-        click.echo(f"{p.capitalize():<8} : {cfgmod.mask_key(key)}{source_marker}{marker}")
+        click.echo(f"{p.capitalize():<10} : {cfgmod.mask_key(key)}{source_marker}{marker}")
     click.echo(f"{'Github':<8} : {cfgmod.mask_key(cfg.get('github_token'))}")
     click.echo(f"Config   : {cfgmod.CONFIG_FILE}")
 
@@ -360,7 +366,9 @@ def config_provider(provider):
 
     _persist_config(cfgmod.set_active_provider, provider)
     click.echo(f"✔ Active provider set to {provider.capitalize()}")
-    if provider != "gemini":
+    if provider == "compatible":
+        click.echo("Set CHURN_COMPATIBLE_BASE_URL and CHURN_COMPATIBLE_MODEL. COMPATIBLE_API_KEY is optional.")
+    elif provider != "gemini":
         click.echo(f"ℹ️  Run `churn auth login --provider {provider}` if you haven't set a key for it yet.")
 
 

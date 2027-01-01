@@ -1,6 +1,7 @@
-from . import gemini_provider, groq_provider, openai_provider
+from . import compatible_provider, gemini_provider, groq_provider, openai_provider
 
 _REGISTRY = {
+    "compatible": compatible_provider.CompatibleProvider,
     "gemini": gemini_provider.GeminiProvider,
     "groq": groq_provider.GroqProvider,
     "openai": openai_provider.OpenAIProvider,

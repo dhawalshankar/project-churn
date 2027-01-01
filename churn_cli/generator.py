@@ -76,7 +76,7 @@ top-level heading. No preamble, no explanation.""",
 }
 
 def _call_model(prompt: str) -> str | None:
-    """Dispatches to whichever provider is currently active (gemini / groq / openai)."""
+    """Dispatches to whichever provider is currently active."""
     provider_name = cfgmod.get_active_provider()
     provider = providers.get_provider(provider_name)
     return provider.call_model(prompt)
