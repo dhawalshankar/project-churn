@@ -2,11 +2,9 @@ import json
 from dotenv import load_dotenv
 from . import config as cfgmod
 from . import providers
+from .providers.errors import GenerationError
 
 load_dotenv()
-
-class GenerationError(RuntimeError):
-    """The provider did not return a usable document or interview response."""
 
 
 LEVEL_MAP = {"fresher": "0-1 yr", "mid": "1-3 yr", "senior": "3-5 yr"}

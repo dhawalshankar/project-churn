@@ -9,6 +9,7 @@ requires-python = ">=3.10"
 keywords = ["interview-prep", "documentation", "readme-generator", "cli", "gemini", "groq", "openai", "github"]
 dependencies = [
     "google-genai",
+    "httpx",
     "click",
     "python-dotenv",
     "questionary",
