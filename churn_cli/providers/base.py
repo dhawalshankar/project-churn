@@ -5,5 +5,9 @@ class BaseProvider:
         raise NotImplementedError
 
     def call_model(self, prompt: str) -> str | None:
-        """Send a prompt to the model. Returns raw text response, or None on failure."""
+        """Send a prompt to the model and return its raw text response.
+
+        Raises ProviderError on failure. Groq and OpenAI still return None
+        until they are migrated.
+        """
         raise NotImplementedError
